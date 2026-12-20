@@ -1,6 +1,9 @@
 #include <stdio.h>
+#include <time.h>
 #include "cube.h"
-#include "moves.h"
+#include "scramble.h"
+
+#define SCRAMBLE_LEN 20
 
 int main(void) {
     Cube cube;
@@ -11,13 +14,15 @@ int main(void) {
     printf("\nSolved: %s\n", cube_is_solved(&cube) ? "yes" : "no");
 
 
-    for (int i = 0; i < 4; i++){
-        printf("After B'\n");
-        cube_move_B_prime(&cube);
-        cube_print(&cube);
-        printf("\nSolved: %s\n", cube_is_solved(&cube) ? "yes" : "no");
-    }
+    Move scramble[SCRAMBLE_LEN];
+    scramble_generate(scramble, SCRAMBLE_LEN, (unsigned)time(NULL));
+    cube_apply_moves(&cube, scramble, SCRAMBLE_LEN);
 
+    printf("\nScramble:");
+    for (int i = 0; i < SCRAMBLE_LEN; i++) printf(" %s", move_name(scramble[i]));
+    printf("\n");
+    cube_print(&cube);
+    printf("\nSolved: %s\n", cube_is_solved(&cube) ? "yes" : "no");
 
     return 0;
 }

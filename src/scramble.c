@@ -1,5 +1,4 @@
 #include <stdlib.h>
-#include <time.h>
 #include "scramble.h"
 #include "moves.h"
 
@@ -33,17 +32,44 @@ static const char *MOVE_NAMES[NUM_MOVES] = {
     "R", "R'", "R2"
 };
 
+/* Move is laid out as face * 3 + {quarter, prime, double}, in Face order */
 void scramble_generate(Move *out, int n, unsigned seed){
+    int last = -1, prev = -1;   /* faces of the previous two moves */
 
+    srand(seed);
+    for (int i = 0; i < n; i++) {
+        int face;
+        /* skip wasted moves: same face twice (U U'), or again after its
+         * opposite (U D U). Opposite faces are paired, so face / 2 is the axis */
+        do {
+            face = rand() % NUM_FACES;
+        } while (face == last || (face == prev && face / 2 == last / 2));
+
+        out[i] = (Move)(face * 3 + rand() % 3);
+        prev = last;
+        last = face;
+    }
 }
 
+void cube_apply_move(Cube *cube, Move m){
+    int face = m / 3;
+    switch (m % 3) {
+    case 0: QUARTER[face](cube); break;
+    case 1: QUARTER_PRIME[face](cube); break;
+    case 2: QUARTER[face](cube); QUARTER[face](cube); break;
+    }
+}
 
-void cube_apply_moves(Cube *cube, Move m){
-
+void cube_apply_moves(Cube *cube, const Move *moves, int n){
+    for (int i = 0; i < n; i++) cube_apply_move(cube, moves[i]);
 }
 
 Move move_inverse(Move m){
-   
+    switch (m % 3) {
+    case 0: return (Move)(m + 1);
+    case 1: return (Move)(m - 1);
+    default: return m;   /* a double undoes itself */
+    }
 }
 
 const char *move_name(Move m){

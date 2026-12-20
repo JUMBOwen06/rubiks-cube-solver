@@ -1,6 +1,8 @@
 #include <stdio.h>
+#include <string.h>
 #include "cube.h"
 #include "moves.h"
+#include "scramble.h"
 
 /* Checks every move against an independent 3D model: each sticker is a point in
  * space, and a move rotates the points in one layer. All 54 stickers get a unique
@@ -62,13 +64,77 @@ static uint8_t sticker_at(const Cube *cube, Vec p) {
     return 255;    /* unreachable for a valid position */
 }
 
+static int check(const char *name, int ok) {
+    printf("%s %s\n", ok ? "ok  " : "FAIL", name);
+    return !ok;
+}
+
+static void init_unique(Cube *cube) {
+    for (int f = 0; f < NUM_FACES; f++)
+        for (int i = 0; i < 9; i++)
+            cube->stickers[f][i] = (uint8_t)(f * 9 + i);
+}
+
+static int same(const Cube *a, const Cube *b) {
+    return memcmp(a, b, sizeof *a) == 0;
+}
+
+static int test_scramble(void) {
+    enum { LEN = 20, SEEDS = 1000 };
+    int names = 1, applies = 1, inverses = 1, valid = 1, undone = 1, repeats = 1;
+    Cube start;
+    init_unique(&start);
+
+    /* MOVES lists X, X' per face; Move lists X, X', X2 in the same face order */
+    for (int k = 0; k < NUM_MOVES; k++) {
+        int face = k / 3, kind = k % 3;
+        char name[3] = {"UDFBLR"[face], "\0'2"[kind], 0};
+        Cube got = start, want = start;
+
+        names &= strcmp(move_name((Move)k), name) == 0;
+
+        cube_apply_move(&got, (Move)k);
+        MOVES[face * 2 + kind % 2].fn(&want);
+        if (kind == 2) MOVES[face * 2].fn(&want);
+        applies &= same(&got, &want);
+
+        cube_apply_move(&got, move_inverse((Move)k));
+        inverses &= same(&got, &start);
+    }
+
+    for (unsigned seed = 0; seed < SEEDS; seed++) {
+        Move s[LEN], again[LEN];
+        Cube cube = start;
+        scramble_generate(s, LEN, seed);
+        scramble_generate(again, LEN, seed);
+        repeats &= memcmp(s, again, sizeof s) == 0;
+
+        for (int i = 0; i < LEN; i++) {
+            int f = s[i] / 3;
+            valid &= (int)s[i] >= 0 && s[i] < NUM_MOVES;
+            if (i > 0) valid &= f != (int)(s[i - 1] / 3);
+            if (i > 1) valid &= !(f == (int)(s[i - 2] / 3) && f / 2 == (int)(s[i - 1] / 6));
+        }
+
+        cube_apply_moves(&cube, s, LEN);
+        undone &= !same(&cube, &start);
+        for (int i = LEN - 1; i >= 0; i--) cube_apply_move(&cube, move_inverse(s[i]));
+        undone &= same(&cube, &start);
+    }
+
+    return check("move names", names)
+         | check("cube_apply_move", applies)
+         | check("move_inverse", inverses)
+         | check("scramble has no wasted moves", valid)
+         | check("scramble undone by its inverse", undone)
+         | check("same seed gives same scramble", repeats);
+}
+
 int main(void) {
-    int failed = 0;
+    int failed = test_scramble();
     for (size_t m = 0; m < sizeof MOVES / sizeof MOVES[0]; m++) {
         Cube cube;
-        for (int f = 0; f < NUM_FACES; f++)
-            for (int i = 0; i < 9; i++)
-                cube.stickers[f][i] = (uint8_t)(f * 9 + i);
+        init_unique(&cube);
 
         MOVES[m].fn(&cube);
 

@@ -16,7 +16,7 @@ typedef enum {
 
 
 void scramble_generate(Move *out, int n, unsigned seed);
-void cube_aplly_move(Cube *cube, Move m);
+void cube_apply_move(Cube *cube, Move m);
 void cube_apply_moves(Cube *cube, const Move *moves, int n);
 Move move_inverse(Move m);
 const char *move_name(Move m);

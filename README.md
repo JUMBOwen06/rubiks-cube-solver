@@ -5,6 +5,7 @@ A 3x3 Rubik's Cube solver written in C, with a 3D OpenGL visualization.
 Early development.
 - Cube state representation and all 12 face moves are implemented
     - U, D, R, L, F, B and their inverses
+- Random scramble, printed in standard notation
 - OpenGL window skeleton (GLFW + glad) builds and runs
 - Clean file structure: cube logic has no OpenGL dependency, so the CLI and solver never need a window
 
@@ -15,19 +16,19 @@ Early development.
 
 ## Build
     make              # builds both the CLI and the viewer
-    make run          # run the CLI
-    make test         # check every move against a 3D model
+    make run          # scramble a cube and print it
+    make test         # test the moves and scramble
     make run-viewer   # run the 3D viewer
     make clean
 
 ## Project layout
-    include/          cube.h, moves.h, render/ headers
-    src/              cube.c, moves.c, main.c (CLI)
+    include/          cube.h, moves.h, scramble.h, render/ headers
+    src/              cube.c, moves.c, scramble.c, main.c (CLI)
     src/render/       OpenGL viewer (window, shader, mesh, camera, renderer, animation)
     third_party/glad/ generated OpenGL loader
 
 ## Planned
 - Choose what move to do in the CLI
-- Move-notation parser and scramble function
+- Move-notation parser
 - Solver algorithm (beginner's layer-by-layer method)
 - OpenGL rendering of the cube with animated moves
