@@ -7,6 +7,7 @@ Early development.
     - U, D, R, L, F, B and their inverses
 - Random scramble, printed in standard notation
 - Type moves in the CLI (e.g. `R U' F2`) and see the cube after each line
+- Solver (beginner's layer-by-layer method): type `solve` in the CLI
 - OpenGL window skeleton (GLFW + glad) builds and runs
 - Clean file structure: cube logic has no OpenGL dependency, so the CLI and solver never need a window
 
@@ -17,17 +18,16 @@ Early development.
 
 ## Build
     make              # builds both the CLI and the viewer
-    make run          # scramble a cube, then type moves to turn it
-    make test         # test the moves and scramble
+    make run          # scramble a cube, then type moves or `solve`
+    make test         # test the moves, scramble and solver
     make run-viewer   # run the 3D viewer
     make clean
 
 ## Project layout
-    include/          cube.h, moves.h, scramble.h, render/ headers
-    src/              cube.c, moves.c, scramble.c, main.c (CLI)
+    include/          cube.h, moves.h, scramble.h, solver.h, render/ headers
+    src/              cube.c, moves.c, scramble.c, solver.c, main.c (CLI)
     src/render/       OpenGL viewer (window, shader, mesh, camera, renderer, animation)
     third_party/glad/ generated OpenGL loader
 
 ## Planned
-- Solver algorithm (beginner's layer-by-layer method)
 - OpenGL rendering of the cube with animated moves

@@ -3,6 +3,7 @@
 #include "cube.h"
 #include "moves.h"
 #include "scramble.h"
+#include "solver.h"
 
 /* Checks every move against an independent 3D model: each sticker is a point in
  * space, and a move rotates the points in one layer. All 54 stickers get a unique
@@ -138,8 +139,51 @@ static int test_scramble(void) {
          | check("same seed gives same scramble", repeats);
 }
 
+static int test_solver(void) {
+    enum { LEN = 25, SEEDS = 1000 };
+    int solved = 1, longest = 0, total = 0;
+    Cube cube;
+    Move moves[SOLVE_MAX];
+
+    cube_init(&cube);
+    int none = cube_solve(&cube, moves) == 0;
+
+    for (unsigned seed = 0; seed < SEEDS; seed++) {
+        Move s[LEN];
+        cube_init(&cube);
+        scramble_generate(s, LEN, seed);
+        cube_apply_moves(&cube, s, LEN);
+
+        int n = cube_solve(&cube, moves);
+        if (n < 0) {
+            solved = 0;
+            continue;
+        }
+        cube_apply_moves(&cube, moves, n);
+        solved &= cube_is_solved(&cube);
+        total += n;
+        if (n > longest) longest = n;
+    }
+    printf("     solutions: %d moves on average, longest %d\n", total / SEEDS, longest);
+
+    /* impossible cubes: one edge flipped, one corner twisted */
+    cube_init(&cube);
+    cube.stickers[FACE_D][1] = FACE_F;
+    cube.stickers[FACE_F][7] = FACE_D;
+    int rejects = cube_solve(&cube, moves) == -1;
+    cube_init(&cube);
+    cube.stickers[FACE_D][2] = FACE_F;
+    cube.stickers[FACE_F][8] = FACE_R;
+    cube.stickers[FACE_R][6] = FACE_D;
+    rejects &= cube_solve(&cube, moves) == -1;
+
+    return check("solved cube needs no moves", none)
+         | check("solves 1000 scrambles", solved)
+         | check("rejects impossible cubes", rejects);
+}
+
 int main(void) {
-    int failed = test_scramble();
+    int failed = test_scramble() | test_solver();
     for (size_t m = 0; m < sizeof MOVES / sizeof MOVES[0]; m++) {
         Cube cube;
         init_unique(&cube);

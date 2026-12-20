@@ -3,7 +3,7 @@ CFLAGS    := -Wall -Wextra -std=c11 -g -Iinclude
 GL_CFLAGS := -Ithird_party/glad/include
 GL_LIBS   := -lglfw -lGL -lm
 
-CORE_SRC := src/cube.c src/moves.c src/scramble.c
+CORE_SRC := src/cube.c src/moves.c src/scramble.c src/solver.c
 CLI_SRC  := $(CORE_SRC) src/main.c
 GL_SRC   := $(CORE_SRC) $(wildcard src/render/*.c) third_party/glad/src/gl.c
 

@@ -3,6 +3,7 @@
 #include <time.h>
 #include "cube.h"
 #include "scramble.h"
+#include "solver.h"
 
 #define SCRAMBLE_LEN 20
 #define LINE_LEN 256    /* shortcut: longer input is split across turns, raise if needed */
@@ -20,6 +21,12 @@ static int apply_line(Cube *cube, char *line) {
     return n > 0;
 }
 
+static void print_moves(const char *label, const Move *moves, int n) {
+    printf("\n%s:", label);
+    for (int i = 0; i < n; i++) printf(" %s", move_name(moves[i]));
+    printf("\n");
+}
+
 int main(void) {
     Cube cube;
     /* Initial Solved Cube */
@@ -33,16 +40,24 @@ int main(void) {
     scramble_generate(scramble, SCRAMBLE_LEN, (unsigned)time(NULL));
     cube_apply_moves(&cube, scramble, SCRAMBLE_LEN);
 
-    printf("\nScramble:");
-    for (int i = 0; i < SCRAMBLE_LEN; i++) printf(" %s", move_name(scramble[i]));
-    printf("\n");
+    print_moves("Scramble", scramble, SCRAMBLE_LEN);
     cube_print(&cube);
     printf("\nSolved: %s\n", cube_is_solved(&cube) ? "yes" : "no");
 
     char line[LINE_LEN];
-    while (printf("\nMove (q to quit): "), fflush(stdout), fgets(line, sizeof line, stdin)) {
+    while (printf("\nMove (solve to solve, q to quit): "), fflush(stdout), fgets(line, sizeof line, stdin)) {
         if (line[0] == 'q') break;
-        if (!apply_line(&cube, line)) continue;
+        if (strncmp(line, "solve", 5) == 0) {
+            Move solution[SOLVE_MAX];
+            int n = cube_solve(&cube, solution);
+            if (n < 0) {
+                printf("This cube cannot be solved\n");
+                continue;
+            }
+            print_moves("Solution", solution, n);
+            printf("(%d moves)\n", n);
+            cube_apply_moves(&cube, solution, n);
+        } else if (!apply_line(&cube, line)) continue;
         cube_print(&cube);
         printf("\nSolved: %s\n", cube_is_solved(&cube) ? "yes" : "no");
     }
