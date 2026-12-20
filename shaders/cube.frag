@@ -9,8 +9,10 @@ const vec3 WHITE  = vec3(1.0, 1.0, 1.0);
 const vec3 ORANGE = vec3(1.0, 0.5, 0.0);
 const vec3 BLACK  = vec3(0.02, 0.02, 0.02);   // the plastic between stickers
 
-// same order as the faces in cube.h: U D F B L R
-const vec3 COLORS[7] = vec3[7](WHITE, YELLOW, GREEN, BLUE, ORANGE, RED, BLACK);
+const vec3 BUTTON = vec3(0.25, 0.28, 0.38);
+
+// the faces in cube.h order (U D F B L R), then the COLOR_ list in renderer.h
+const vec3 COLORS[9] = vec3[9](WHITE, YELLOW, GREEN, BLUE, ORANGE, RED, BLACK, BUTTON, WHITE);
 
 uniform int color_index;    // which one to use (renderer.c)
 

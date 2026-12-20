@@ -5,7 +5,6 @@
 #include "scramble.h"
 #include "solver.h"
 
-#define SCRAMBLE_LEN 20
 #define LINE_LEN 256    /* shortcut: longer input is split across turns, raise if needed */
 
 /* apply every move on the line, or none if one is invalid. 1 if applied, else 0 */

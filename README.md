@@ -1,5 +1,5 @@
 # Rubik's Cube Solver
-A 3x3 Rubik's Cube solver written in C. It scrambles a cube, lets you turn it by typing moves, and solves it from any position. A 3D OpenGL view is planned.
+A 3x3 Rubik's Cube solver written in C. It scrambles a cube, lets you turn it by typing moves, and solves it from any position. A 3D OpenGL viewer shows the solve one turn at a time.
 
 ## Example
 `make run` prints a random scramble and waits for input. Typing `solve` gives:
@@ -68,10 +68,12 @@ Needs gcc and make, on Linux or WSL.
     make run          # build and run the CLI
     make test         # run the tests
     make viewer       # build the OpenGL viewer
-    make run-viewer   # build and open the viewer (an empty window for now)
+    make run-viewer   # build and open the 3D viewer
     make clean        # delete everything that was built
 
 The viewer also needs GLFW: `sudo apt install libglfw3-dev`. The OpenGL loader (glad) is already in `third_party/glad/`.
+
+In the viewer, drag with the left mouse button to look around, click SCRAMBLE to mix the cube, and click SOLVE to watch it solve itself. Esc quits. To change the speed, edit `TURN_TIME` in `src/render/animation.c`.
 
 ## Tests
 `make test` checks that:
@@ -82,7 +84,7 @@ The viewer also needs GLFW: `sudo apt install libglfw3-dev`. The OpenGL loader (
 ## Project layout
     include/          cube.h, moves.h, scramble.h, solver.h, render/ headers
     src/              cube.c, moves.c, scramble.c, solver.c, main.c (CLI)
-    src/render/       OpenGL viewer (only the window so far)
+    src/render/       OpenGL viewer
     test/             tests.c
     third_party/glad/ generated OpenGL loader
 
@@ -90,4 +92,4 @@ The cube and solver code doesn't depend on OpenGL, so the CLI never needs a wind
 
 ## Planned
 - Print the solution stage by stage
-- Draw the cube in 3D, with animated moves
+- Turn the cube by hand in the viewer

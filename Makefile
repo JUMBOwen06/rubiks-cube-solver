@@ -31,7 +31,7 @@ run-viewer: viewer
 test: build/tests
 	./build/tests
 
-build/tests: $(CORE_SRC:%.c=build/%.o) build/test/tests.o
+build/tests: $(CORE_SRC:%.c=build/%.o) build/src/render/animation.o build/test/tests.o
 	$(CC) $^ -o $@
 
 clean:

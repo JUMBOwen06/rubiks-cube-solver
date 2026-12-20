@@ -3,6 +3,8 @@
 
 #include "cube.h"
 
+#define SCRAMBLE_LEN 20
+
 
 typedef enum {
     MOVE_U, MOVE_U_PRIME, MOVE_U2,

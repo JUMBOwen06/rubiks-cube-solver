@@ -4,6 +4,7 @@
 #include "moves.h"
 #include "scramble.h"
 #include "solver.h"
+#include "render/animation.h"
 
 /* Checks every move against an independent 3D model: each sticker is a point in
  * space, and a move rotates the points in one layer. All 54 stickers get a unique
@@ -182,8 +183,35 @@ static int test_solver(void) {
          | check("rejects impossible cubes", rejects);
 }
 
+static int test_animation(void) {
+    Cube cube, before;
+    Move s[SCRAMBLE_LEN];
+    Animation anim = {0};
+    Face face;
+
+    cube_init(&cube);
+    animation_solve(&anim, &cube);
+    int idle = !animation_playing(&anim) && animation_angle(&anim, &face) == 0;
+
+    scramble_generate(s, SCRAMBLE_LEN, 1);
+    cube_apply_moves(&cube, s, SCRAMBLE_LEN);
+    before = cube;
+    animation_solve(&anim, &cube);
+
+    /* the cube only changes once a whole turn has been shown */
+    animation_update(&anim, &cube, 0.01);
+    int waits = same(&cube, &before) && animation_angle(&anim, &face) != 0;
+
+    for (int i = 0; i < 100000 && animation_playing(&anim); i++)
+        animation_update(&anim, &cube, 0.01);
+
+    return check("solved cube has nothing to play", idle)
+         | check("animation waits for the turn", waits)
+         | check("animated solve ends solved", !animation_playing(&anim) && cube_is_solved(&cube));
+}
+
 int main(void) {
-    int failed = test_scramble() | test_solver();
+    int failed = test_scramble() | test_solver() | test_animation();
     for (size_t m = 0; m < sizeof MOVES / sizeof MOVES[0]; m++) {
         Cube cube;
         init_unique(&cube);
