@@ -28,7 +28,13 @@ run: cube
 run-viewer: viewer
 	./cube_gl
 
+test: build/tests
+	./build/tests
+
+build/tests: $(CORE_SRC:%.c=build/%.o) build/test/tests.o
+	$(CC) $^ -o $@
+
 clean:
 	rm -rf build cube cube_gl
 
-.PHONY: all viewer run run-viewer clean
+.PHONY: all viewer test run run-viewer clean

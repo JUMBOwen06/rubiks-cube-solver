@@ -16,6 +16,7 @@ Early development.
 ## Build
     make              # builds both the CLI and the viewer
     make run          # run the CLI
+    make test         # check every move against a 3D model
     make run-viewer   # run the 3D viewer
     make clean
 
@@ -28,6 +29,5 @@ Early development.
 ## Planned
 - Choose what move to do in the CLI
 - Move-notation parser and scramble function
-- Test harness for every move and its inverse
 - Solver algorithm (beginner's layer-by-layer method)
 - OpenGL rendering of the cube with animated moves

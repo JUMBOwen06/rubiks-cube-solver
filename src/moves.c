@@ -47,25 +47,25 @@ void cube_move_U_prime(Cube *cube) {
 
 /* D face rotation */
 void cube_move_D(Cube *cube) {
-    rotate_face_ccw(cube->stickers[FACE_D]);
-    uint8_t tmp[3];
-
-    for (int i = 0; i < 3; i++) tmp[i] = cube->stickers[FACE_F][6 + i];
-    for (int i = 0; i < 3; i++) cube->stickers[FACE_F][6 + i] = cube->stickers[FACE_R][6 + i];
-    for (int i = 0; i < 3; i++) cube->stickers[FACE_R][6 + i] = cube->stickers[FACE_B][6 + i];
-    for (int i = 0; i < 3; i++) cube->stickers[FACE_B][6 + i] = cube->stickers[FACE_L][6 + i];
-    for (int i = 0; i < 3; i++) cube->stickers[FACE_L][6 + i] = tmp[i];
-}
-
-void cube_move_D_prime(Cube *cube) {
     rotate_face_cw(cube->stickers[FACE_D]);
     uint8_t tmp[3];
-    
+
     for (int i = 0; i < 3; i++) tmp[i] = cube->stickers[FACE_F][6 + i];
     for (int i = 0; i < 3; i++) cube->stickers[FACE_F][6 + i] = cube->stickers[FACE_L][6 + i];
     for (int i = 0; i < 3; i++) cube->stickers[FACE_L][6 + i] = cube->stickers[FACE_B][6 + i];
     for (int i = 0; i < 3; i++) cube->stickers[FACE_B][6 + i] = cube->stickers[FACE_R][6 + i];
     for (int i = 0; i < 3; i++) cube->stickers[FACE_R][6 + i] = tmp[i];
+}
+
+void cube_move_D_prime(Cube *cube) {
+    rotate_face_ccw(cube->stickers[FACE_D]);
+    uint8_t tmp[3];
+    
+    for (int i = 0; i < 3; i++) tmp[i] = cube->stickers[FACE_F][6 + i];
+    for (int i = 0; i < 3; i++) cube->stickers[FACE_F][6 + i] = cube->stickers[FACE_R][6 + i];
+    for (int i = 0; i < 3; i++) cube->stickers[FACE_R][6 + i] = cube->stickers[FACE_B][6 + i];
+    for (int i = 0; i < 3; i++) cube->stickers[FACE_B][6 + i] = cube->stickers[FACE_L][6 + i];
+    for (int i = 0; i < 3; i++) cube->stickers[FACE_L][6 + i] = tmp[i];
 }
 
 
@@ -117,9 +117,9 @@ void cube_move_F_prime(Cube *cube) {
     cube->stickers[FACE_D][1] = cube->stickers[FACE_L][5];
     cube->stickers[FACE_D][2] = cube->stickers[FACE_L][8];
 
-    cube->stickers[FACE_L][2] = tmp[0];
+    cube->stickers[FACE_L][2] = tmp[2];
     cube->stickers[FACE_L][5] = tmp[1];
-    cube->stickers[FACE_L][8] = tmp[2];
+    cube->stickers[FACE_L][8] = tmp[0];
 }
 
 
@@ -240,21 +240,21 @@ void cube_move_L(Cube *cube){
     tmp[1] = cube->stickers[FACE_U][3];
     tmp[2] = cube->stickers[FACE_U][6];
 
-    cube->stickers[FACE_U][0] = cube->stickers[FACE_F][0];
-    cube->stickers[FACE_U][3] = cube->stickers[FACE_F][3];
-    cube->stickers[FACE_U][6] = cube->stickers[FACE_F][6];
+    cube->stickers[FACE_U][0] = cube->stickers[FACE_B][8];
+    cube->stickers[FACE_U][3] = cube->stickers[FACE_B][5];
+    cube->stickers[FACE_U][6] = cube->stickers[FACE_B][2];
 
-    cube->stickers[FACE_F][0] = cube->stickers[FACE_D][0];
-    cube->stickers[FACE_F][3] = cube->stickers[FACE_D][3];
-    cube->stickers[FACE_F][6] = cube->stickers[FACE_D][6];
+    cube->stickers[FACE_B][8] = cube->stickers[FACE_D][0];
+    cube->stickers[FACE_B][5] = cube->stickers[FACE_D][3];
+    cube->stickers[FACE_B][2] = cube->stickers[FACE_D][6];
 
-    cube->stickers[FACE_D][0] = cube->stickers[FACE_B][0];
-    cube->stickers[FACE_D][3] = cube->stickers[FACE_B][3];
-    cube->stickers[FACE_D][6] = cube->stickers[FACE_B][6];
+    cube->stickers[FACE_D][0] = cube->stickers[FACE_F][0];
+    cube->stickers[FACE_D][3] = cube->stickers[FACE_F][3];
+    cube->stickers[FACE_D][6] = cube->stickers[FACE_F][6];
 
-    cube->stickers[FACE_B][0] = tmp[0];
-    cube->stickers[FACE_B][3] = tmp[1];
-    cube->stickers[FACE_B][6] = tmp[2];
+    cube->stickers[FACE_F][0] = tmp[0];
+    cube->stickers[FACE_F][3] = tmp[1];
+    cube->stickers[FACE_F][6] = tmp[2];
 }
 
 void cube_move_L_prime(Cube *cube){
@@ -265,19 +265,19 @@ void cube_move_L_prime(Cube *cube){
     tmp[1] = cube->stickers[FACE_U][3];
     tmp[2] = cube->stickers[FACE_U][6];
 
-    cube->stickers[FACE_U][0] = cube->stickers[FACE_B][0];
-    cube->stickers[FACE_U][3] = cube->stickers[FACE_B][3];
-    cube->stickers[FACE_U][6] = cube->stickers[FACE_B][6];
+    cube->stickers[FACE_U][0] = cube->stickers[FACE_F][0];
+    cube->stickers[FACE_U][3] = cube->stickers[FACE_F][3];
+    cube->stickers[FACE_U][6] = cube->stickers[FACE_F][6];
 
-    cube->stickers[FACE_B][0] = cube->stickers[FACE_D][0];
-    cube->stickers[FACE_B][3] = cube->stickers[FACE_D][3];
-    cube->stickers[FACE_B][6] = cube->stickers[FACE_D][6];
+    cube->stickers[FACE_F][0] = cube->stickers[FACE_D][0];
+    cube->stickers[FACE_F][3] = cube->stickers[FACE_D][3];
+    cube->stickers[FACE_F][6] = cube->stickers[FACE_D][6];
 
-    cube->stickers[FACE_D][0] = cube->stickers[FACE_F][0];
-    cube->stickers[FACE_D][3] = cube->stickers[FACE_F][3];
-    cube->stickers[FACE_D][6] = cube->stickers[FACE_F][6];
+    cube->stickers[FACE_D][0] = cube->stickers[FACE_B][8];
+    cube->stickers[FACE_D][3] = cube->stickers[FACE_B][5];
+    cube->stickers[FACE_D][6] = cube->stickers[FACE_B][2];
 
-    cube->stickers[FACE_F][0] = tmp[0];
-    cube->stickers[FACE_F][3] = tmp[1];
-    cube->stickers[FACE_F][6] = tmp[2];
+    cube->stickers[FACE_B][8] = tmp[0];
+    cube->stickers[FACE_B][5] = tmp[1];
+    cube->stickers[FACE_B][2] = tmp[2];
 }
