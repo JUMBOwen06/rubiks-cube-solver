@@ -6,6 +6,16 @@
 #define NEAR 0.1f       /* anything closer than this or further than FAR is not drawn */
 #define FAR  100.0f
 
+#define DRAG_SPEED 0.01f    /* radians per pixel */
+#define MAX_PITCH  1.5f     /* just short of straight up, so the view never flips over */
+
+void camera_drag(Camera *cam, float dx, float dy) {
+    cam->yaw -= dx * DRAG_SPEED;
+    cam->pitch += dy * DRAG_SPEED;      /* screen y grows downward */
+    if (cam->pitch > MAX_PITCH) cam->pitch = MAX_PITCH;
+    if (cam->pitch < -MAX_PITCH) cam->pitch = -MAX_PITCH;
+}
+
 void camera_matrix(const Camera *cam, float aspect, float out[16]) {
     float cy = cosf(cam->yaw),   sy = sinf(cam->yaw);
     float cp = cosf(cam->pitch), sp = sinf(cam->pitch);

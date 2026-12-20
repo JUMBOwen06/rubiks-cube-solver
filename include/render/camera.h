@@ -8,6 +8,9 @@ typedef struct {
     float distance;
 } Camera;
 
+/* turn the view by a mouse movement in pixels, so the cube follows the mouse */
+void camera_drag(Camera *cam, float dx, float dy);
+
 /* the matrix that takes a 3D point to its place on screen, stored row by row.
  * aspect is window width / height */
 void camera_matrix(const Camera *cam, float aspect, float out[16]);
