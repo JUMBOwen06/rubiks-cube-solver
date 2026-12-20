@@ -7,10 +7,16 @@ const vec3 BLUE   = vec3(0.0, 0.0, 1.0);
 const vec3 YELLOW = vec3(1.0, 1.0, 0.0);
 const vec3 WHITE  = vec3(1.0, 1.0, 1.0);
 const vec3 ORANGE = vec3(1.0, 0.5, 0.0);
+const vec3 BLACK  = vec3(0.02, 0.02, 0.02);   // the plastic between stickers
+
+// same order as the faces in cube.h: U D F B L R
+const vec3 COLORS[7] = vec3[7](WHITE, YELLOW, GREEN, BLUE, ORANGE, RED, BLACK);
+
+uniform int color_index;    // which one to use (renderer.c)
 
 out vec4 color;     // Red Green Blue Alpha. Alpha is how solid it is
 
-// runs once per pixel inside the triangle: decides its colour
+// runs once per pixel inside the square: decides its colour
 void main() {
-    color = vec4(ORANGE, 1.0);
+    color = vec4(COLORS[color_index], 1.0);
 }
