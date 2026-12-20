@@ -1,33 +1,93 @@
 # Rubik's Cube Solver
-A 3x3 Rubik's Cube solver written in C, with a 3D OpenGL visualization.
+A 3x3 Rubik's Cube solver written in C. It scrambles a cube, lets you turn it by typing moves, and solves it from any position. A 3D OpenGL view is planned.
 
-## Status
-Early development.
-- Cube state representation and all 12 face moves are implemented
-    - U, D, R, L, F, B and their inverses
-- Random scramble, printed in standard notation
-- Type moves in the CLI (e.g. `R U' F2`) and see the cube after each line
-- Solver (beginner's layer-by-layer method): type `solve` in the CLI
-- OpenGL window skeleton (GLFW + glad) builds and runs
-- Clean file structure: cube logic has no OpenGL dependency, so the CLI and solver never need a window
+## Example
+`make run` prints a random scramble and waits for input. Typing `solve` gives:
 
-## Dependencies
-- gcc and make
-- GLFW (viewer only): `sudo apt install libglfw3-dev`
-- glad (OpenGL loader): generated once and committed in `third_party/glad/`, so no extra install is needed to build
+```
+Scramble: F' L2 R2 D U' F R' B U' B2 D2 F' U L2 U D2 F' B' L' B'
+    BBG
+    GWG
+    YGB
+OWG OYR YOY ROY
+YOB YGB RRW BBR
+RWW RRO BRG OYB
+    GWW
+    OYG
+    WOW
+
+Solved: no
+
+Move (solve to solve, q to quit): solve
+
+Solution: L F L' D' B' L B R D R' D' R' B R L D L' F' R F ...
+(126 moves)
+    WWW
+    WWW
+    WWW
+OOO GGG RRR BBB
+OOO GGG RRR BBB
+OOO GGG RRR BBB
+    YYY
+    YYY
+    YYY
+
+Solved: yes
+```
+
+The solution is shortened here. The cube is drawn unfolded: white (U) on top, then orange (L), green (F), red (R) and blue (B) in a row, and yellow (D) at the bottom.
+
+## Commands
+| Type | What it does |
+|------|--------------|
+| `R` | turn the right face clockwise (also `U` `D` `F` `B` `L`) |
+| `R'` | turn it counter-clockwise |
+| `R2` | turn it twice |
+| `R U' F2` | several moves on one line |
+| `solve` | print a solution and apply it |
+| `q` | quit |
+
+Moves must be capital letters.
+
+## How the solver works
+It uses the beginner's layer-by-layer method:
+1. White cross
+2. White corners
+3. Middle layer
+4. Yellow cross
+5. Yellow face
+6. Yellow corners into place
+7. Yellow edges into place
+
+Each stage has one to three standard algorithms. The solver tries them from every side of the cube until that stage is done, then moves on. Over 1,000 test scrambles the solutions average 124 moves, and the longest is 168.
 
 ## Build
-    make              # builds both the CLI and the viewer
-    make run          # scramble a cube, then type moves or `solve`
-    make test         # test the moves, scramble and solver
-    make run-viewer   # run the 3D viewer
-    make clean
+Needs gcc and make, on Linux or WSL.
+
+    make              # build the CLI
+    make run          # build and run the CLI
+    make test         # run the tests
+    make viewer       # build the OpenGL viewer
+    make run-viewer   # build and open the viewer (an empty window for now)
+    make clean        # delete everything that was built
+
+The viewer also needs GLFW: `sudo apt install libglfw3-dev`. The OpenGL loader (glad) is already in `third_party/glad/`.
+
+## Tests
+`make test` checks that:
+- every move matches an independent 3D model of the cube
+- scrambles have no wasted moves and are undone by their inverse
+- the solver solves 1,000 scrambles and rejects impossible cubes
 
 ## Project layout
     include/          cube.h, moves.h, scramble.h, solver.h, render/ headers
     src/              cube.c, moves.c, scramble.c, solver.c, main.c (CLI)
-    src/render/       OpenGL viewer (window, shader, mesh, camera, renderer, animation)
+    src/render/       OpenGL viewer (only the window so far)
+    test/             tests.c
     third_party/glad/ generated OpenGL loader
 
+The cube and solver code doesn't depend on OpenGL, so the CLI never needs a window.
+
 ## Planned
-- OpenGL rendering of the cube with animated moves
+- Print the solution stage by stage
+- Draw the cube in 3D, with animated moves
