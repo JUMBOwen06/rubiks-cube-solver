@@ -6,6 +6,7 @@ Early development.
 - Cube state representation and all 12 face moves are implemented
     - U, D, R, L, F, B and their inverses
 - Random scramble, printed in standard notation
+- Type moves in the CLI (e.g. `R U' F2`) and see the cube after each line
 - OpenGL window skeleton (GLFW + glad) builds and runs
 - Clean file structure: cube logic has no OpenGL dependency, so the CLI and solver never need a window
 
@@ -16,7 +17,7 @@ Early development.
 
 ## Build
     make              # builds both the CLI and the viewer
-    make run          # scramble a cube and print it
+    make run          # scramble a cube, then type moves to turn it
     make test         # test the moves and scramble
     make run-viewer   # run the 3D viewer
     make clean
@@ -28,7 +29,5 @@ Early development.
     third_party/glad/ generated OpenGL loader
 
 ## Planned
-- Choose what move to do in the CLI
-- Move-notation parser
 - Solver algorithm (beginner's layer-by-layer method)
 - OpenGL rendering of the cube with animated moves

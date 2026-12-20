@@ -1,9 +1,24 @@
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
 #include "cube.h"
 #include "scramble.h"
 
 #define SCRAMBLE_LEN 20
+#define LINE_LEN 256    /* shortcut: longer input is split across turns, raise if needed */
+
+/* apply every move on the line, or none if one is invalid. 1 if applied, else 0 */
+static int apply_line(Cube *cube, char *line) {
+    Move moves[LINE_LEN];
+    int n = 0;
+    for (char *tok = strtok(line, " \t\r\n"); tok; tok = strtok(NULL, " \t\r\n"))
+        if (!move_parse(tok, &moves[n++])) {
+            printf("Unknown move: %s (use U D F B L R, with ' or 2, e.g. R U' F2)\n", tok);
+            return 0;
+        }
+    cube_apply_moves(cube, moves, n);
+    return n > 0;
+}
 
 int main(void) {
     Cube cube;
@@ -23,6 +38,14 @@ int main(void) {
     printf("\n");
     cube_print(&cube);
     printf("\nSolved: %s\n", cube_is_solved(&cube) ? "yes" : "no");
+
+    char line[LINE_LEN];
+    while (printf("\nMove (q to quit): "), fflush(stdout), fgets(line, sizeof line, stdin)) {
+        if (line[0] == 'q') break;
+        if (!apply_line(&cube, line)) continue;
+        cube_print(&cube);
+        printf("\nSolved: %s\n", cube_is_solved(&cube) ? "yes" : "no");
+    }
 
     return 0;
 }

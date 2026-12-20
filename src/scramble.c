@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <string.h>
 #include "scramble.h"
 #include "moves.h"
 
@@ -70,6 +71,15 @@ Move move_inverse(Move m){
     case 1: return (Move)(m - 1);
     default: return m;   /* a double undoes itself */
     }
+}
+
+int move_parse(const char *name, Move *out){
+    for (int m = 0; m < NUM_MOVES; m++)
+        if (strcmp(name, MOVE_NAMES[m]) == 0) {
+            *out = (Move)m;
+            return 1;
+        }
+    return 0;
 }
 
 const char *move_name(Move m){

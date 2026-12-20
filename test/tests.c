@@ -81,7 +81,8 @@ static int same(const Cube *a, const Cube *b) {
 
 static int test_scramble(void) {
     enum { LEN = 20, SEEDS = 1000 };
-    int names = 1, applies = 1, inverses = 1, valid = 1, undone = 1, repeats = 1;
+    int names = 1, applies = 1, inverses = 1, valid = 1, undone = 1, repeats = 1, parses = 1;
+    Move parsed;
     Cube start;
     init_unique(&start);
 
@@ -93,6 +94,8 @@ static int test_scramble(void) {
 
         names &= strcmp(move_name((Move)k), name) == 0;
 
+        parses &= move_parse(name, &parsed) && parsed == (Move)k;
+
         cube_apply_move(&got, (Move)k);
         MOVES[face * 2 + kind % 2].fn(&want);
         if (kind == 2) MOVES[face * 2].fn(&want);
@@ -101,6 +104,10 @@ static int test_scramble(void) {
         cube_apply_move(&got, move_inverse((Move)k));
         inverses &= same(&got, &start);
     }
+
+    const char *bad[] = {"", "X", "r", "R3", "R''", "RU"};
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++)
+        parses &= !move_parse(bad[i], &parsed);
 
     for (unsigned seed = 0; seed < SEEDS; seed++) {
         Move s[LEN], again[LEN];
@@ -123,6 +130,7 @@ static int test_scramble(void) {
     }
 
     return check("move names", names)
+         | check("move_parse", parses)
          | check("cube_apply_move", applies)
          | check("move_inverse", inverses)
          | check("scramble has no wasted moves", valid)
