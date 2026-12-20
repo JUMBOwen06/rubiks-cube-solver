@@ -1,7 +1,7 @@
 #include "render/animation.h"
 
-#define TURN_TIME  0.6      /* seconds for a quarter turn: raise to slow the solve down */
-#define PAUSE_TIME 0.2      /* seconds to rest between moves */
+#define TURN_TIME  0.4      /* seconds for a quarter turn: raise to slow the solve down */
+#define PAUSE_TIME 0.1      /* seconds to rest between moves */
 #define QUARTER    1.5707963f
 
 static double turn_time(Move m) {

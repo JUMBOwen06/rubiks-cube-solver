@@ -1,6 +1,10 @@
 # Rubik's Cube Solver
 A 3x3 Rubik's Cube solver written in C. It scrambles a cube, lets you turn it by typing moves, and solves it from any position. A 3D OpenGL viewer shows the solve one turn at a time.
 
+
+![The cube solving itself](docs/solve.gif)
+
+
 ## Example
 `make run` prints a random scramble and waits for input. Typing `solve` gives:
 
@@ -50,7 +54,7 @@ The solution is shortened here. The cube is drawn unfolded: white (U) on top, th
 Moves must be capital letters.
 
 ## How the solver works
-It uses the beginner's layer-by-layer method:
+It uses the **layer-by-layer method (LBL)**, also called the beginner's method. It's what most people learn first:
 1. White cross
 2. White corners
 3. Middle layer
@@ -59,7 +63,7 @@ It uses the beginner's layer-by-layer method:
 6. Yellow corners into place
 7. Yellow edges into place
 
-Each stage has one to three standard algorithms. The solver tries them from every side of the cube until that stage is done, then moves on. Over 1,000 test scrambles the solutions average 124 moves, and the longest is 168.
+Each stage has one to three standard algorithms. The solver tries them from every side of the cube until that stage is done, using the fewest algorithms it can (an iterative deepening search), then moves on. Over 1,000 test scrambles the solutions average 124 moves, and the longest is 168.
 
 ## Build
 Needs gcc and make, on Linux or WSL.
@@ -90,6 +94,20 @@ In the viewer, drag with the left mouse button to look around, click SCRAMBLE to
 
 The cube and solver code doesn't depend on OpenGL, so the CLI never needs a window.
 
-## Planned
-- Print the solution stage by stage
-- Turn the cube by hand in the viewer
+## To do
+**Turn the cube yourself**
+- Turn faces in the viewer with the keyboard
+- Turn faces in the viewer by dragging them
+
+**Better algorithms**
+- CFOP: the method most speedcubers use, about 55 to 60 moves
+- Kociemba's two-phase algorithm: usually just over 20 moves
+
+**Choosing an algorithm**
+- Pick the algorithm in the viewer and the CLI
+- Compare them by number of moves and time taken
+
+**Easier to follow**
+- Show the current move and how many are left in the viewer
+- Change the speed and pause while it solves
+- Print the solution stage by stage in the CLI
