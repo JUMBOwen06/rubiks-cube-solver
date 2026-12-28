@@ -117,3 +117,41 @@ class S03_IsItSolved(ChannelScene):
         self.wait(4)
 
 
+class S04_FrontTurn(ChannelScene):
+    """Section 3: "Watch what happens when I turn one face." """
+    def construct(self):
+        cam = Camera3D(yaw=0.55, pitch=0.45, zoom=0.92)
+        cam.center = LEFT * 4.1 + UP * 0.3
+        cube, net = CubeView(cam), Net(0.52).shift(RIGHT * 3.0 + UP * 0.3)
+        self.play(FadeIn(cube), FadeIn(net))
+        self.wait(1)
+
+        # "The nine stickers on the front spin around. But the stickers along the edge move too."
+        face = net.face(F)
+        edge = [net.pick(U, 6, 7, 8), net.pick(R, 0, 3, 6), net.pick(D, 2, 1, 0), net.pick(L, 8, 5, 2)]
+        rest = VGroup(*[s for row in net.cell for s in row if s not in [*face, *[c for e in edge for c in e]]])
+        self.play(rest.animate.set_opacity(0.18), run_time=0.8)
+        moving = VGroup(face, *edge)
+        cube.play_turn(self, F, run_time=3.5,
+                       extra=[Rotate(moving, -PI / 2, about_point=net.cell[F][4].get_center())])
+        self.wait(1)
+
+        # "Three from the top go to the right. Three from the right go to the bottom..."
+        for group in edge:
+            box = SurroundingRectangle(group, color=GOLD, buff=0.04, stroke_width=6)
+            self.play(Create(box), run_time=0.4)
+            self.wait(1.3)
+            self.play(FadeOut(box), run_time=0.3)
+
+        # "So a single turn moves 20 stickers. Eight on the face, and 12 around the outside."
+        total = VGroup(text("8", 60, GOLD), text("on the face", 30, SKY), text("+", 48), text("12", 60, GOLD),
+                       text("around it", 30, SKY), text("=", 48), text("20", 72, GOLD)).arrange(RIGHT, buff=0.3)
+        total.to_edge(DOWN, buff=0.45)
+        inner = VGroup(*[SurroundingRectangle(s, color=WHITE, buff=0.0, stroke_width=5) for i, s in enumerate(face) if i != 4])
+        outer = VGroup(*[SurroundingRectangle(s, color=GOLD, buff=0.0, stroke_width=5) for e in edge for s in e])
+        self.play(Create(inner), FadeIn(total[:2]), run_time=1)
+        self.wait(1.5)
+        self.play(Create(outer), FadeIn(total[2:5]), run_time=1)
+        self.wait(1.5)
+        self.play(FadeIn(total[5:], scale=0.7))
+        self.wait(5)
