@@ -97,3 +97,23 @@ class S02_CubeToNumbers(ChannelScene):
         for f in range(6):
             self.play(FadeIn(key[f], shift=UP * 0.2), LaggedStartMap(FadeIn, nums[f], lag_ratio=0.05), run_time=0.8)
         self.wait(5)
+
+
+class S03_IsItSolved(ChannelScene):
+    """Section 3: "If all nine stickers match the one in the middle, on all six faces, you're done." """
+    def construct(self):
+        net = Net(0.62, numbers=SOLVED).shift(UP * 0.35)
+        self.play(FadeIn(net))
+        self.wait(1.5)
+        ticks = VGroup()
+        for f in (U, L, F, R, B, D):
+            middle = SurroundingRectangle(net.cell[f][4], color=GOLD, buff=0.03, stroke_width=6)
+            whole = SurroundingRectangle(net.face(f), color=GOOD, buff=0.04, stroke_width=6)
+            self.play(Create(middle), run_time=0.35)
+            self.play(ReplacementTransform(middle, whole), run_time=0.45)
+            ticks.add(whole)
+        done = VGroup(tick(0.5), text("solved", 44, GOOD)).arrange(RIGHT, buff=0.3)
+        self.play(FadeIn(done.next_to(net, DOWN, buff=0.35), shift=UP * 0.2))
+        self.wait(4)
+
+
