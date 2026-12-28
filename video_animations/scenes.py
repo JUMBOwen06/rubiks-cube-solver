@@ -1,4 +1,4 @@
-"""Animations for "I Taught My Computer to Solve a Rubik's Cube", in script order.
+"""Animations for "I Taught My Computer to Solve a Rubik's Cube"
 
 # quick preview of one scene
 python -m manim -pql scenes.py S01_BigNumber
@@ -272,3 +272,96 @@ class S06_WrongDirections(ChannelScene):
 
 
 
+class S07_BothBackwards(ChannelScene):
+    """Section 5: "The face was spinning one way while the edges went the other way." """
+    def arrow(self, radius, clockwise, color):
+        a = Arc(radius, start_angle=PI * 0.85, angle=-PI * 0.7, stroke_width=11, color=color)
+        a.add_tip(tip_length=0.34, tip_width=0.34)
+        if not clockwise:
+            a.flip(UP, about_point=ORIGIN)
+        return a
+
+    def turn(self, face_cw, edge_cw, run_time=2.0):
+        spin = lambda cw: -PI / 2 if cw else PI / 2
+        self.play(Rotate(self.face, spin(face_cw), about_point=self.hub),
+                  Rotate(self.edge, spin(edge_cw), about_point=self.hub), run_time=run_time)
+
+    def say(self, mark, words, color):
+        new = VGroup(mark, text(words, 32, color)).arrange(RIGHT, buff=0.3)
+        new.move_to(RIGHT * 3.4 + UP * 0.3)
+        self.play(*([FadeOut(self.msg)] if self.msg else []), FadeIn(new, shift=UP * 0.15), run_time=0.7)
+        self.msg = new
+
+    def construct(self):
+        self.msg, self.hub = None, LEFT * 3.2 + DOWN * 0.3
+        c = 0.72
+        tile = lambda x, y, col: Square(c * 0.9, stroke_width=0, fill_color=col, fill_opacity=1).move_to([x * c, y * c, 0])
+        self.face = VGroup(*[tile(x, y, COLORS[D]) for x in (-1, 0, 1) for y in (-1, 0, 1)])
+        ring = [(k, 2.15, F) for k in (-1, 0, 1)] + [(2.15, k, R) for k in (-1, 0, 1)]
+        ring += [(k, -2.15, B) for k in (-1, 0, 1)] + [(-2.15, k, L) for k in (-1, 0, 1)]
+        self.edge = VGroup(*[tile(x, y, COLORS[f]) for x, y, f in ring])
+        VGroup(self.face, self.edge).shift(self.hub)
+        title = text("The bottom face, seen from below", 36, SKY).to_edge(UP, buff=0.5)
+        self.play(FadeIn(title), FadeIn(self.face), FadeIn(self.edge))
+
+        # "In October I noticed the face was spinning one way while the edges went the other way."
+        inner = self.arrow(0.85, False, NAVY).shift(self.hub)
+        outer = self.arrow(2.25, True, WHITE).shift(self.hub)
+        self.play(Create(inner), Create(outer))
+        self.turn(False, True)
+        self.say(cross(0.6), "face and edges disagree", BAD)
+        self.wait(2)
+
+        # "They had to match, so I flipped one of them."
+        flipped = self.arrow(2.25, False, WHITE).shift(self.hub)
+        self.play(ReplacementTransform(outer, flipped), run_time=1.2)
+        self.turn(False, False)
+        self.say(tick(0.35), "now they match", GOOD)
+        self.wait(2)
+
+        # "I flipped the wrong one. Now they matched perfectly, and they were both backwards."
+        want = VGroup(text("clockwise should go", 28, SKY), self.arrow(0.5, True, GOLD)).arrange(RIGHT, buff=0.35)
+        have = VGroup(text("mine went", 28, SKY), self.arrow(0.5, False, BAD)).arrange(RIGHT, buff=0.35)
+        VGroup(want, have).arrange(DOWN, buff=0.45, aligned_edge=RIGHT).move_to(RIGHT * 3.6 + DOWN * 1.7)
+        self.play(FadeIn(want))
+        self.play(FadeIn(have))
+        self.say(cross(0.6), "both backwards", BAD)
+        self.wait(3)
+
+        # "And the test still passed."
+        self.turn(False, False, 1.2)
+        self.turn(True, True, 1.2)
+        self.say(tick(0.35), "undo test: passed", GOOD)
+        self.wait(5)
+
+
+
+class S08_HiddenSwap(ChannelScene):
+    """Section 6: "If two white stickers swap places, you can't tell, because white looks like white." """
+    def construct(self):
+        def nine(numbers):
+            g = VGroup()
+            for i in range(9):
+                s = Square(1.0, stroke_width=0, fill_color=COLORS[U], fill_opacity=1)
+                s.move_to([(i % 3 - 1) * 1.1, (1 - i // 3) * 1.1, 0])
+                g.add(VGroup(s, text(str(i), 44, NAVY, mono=True).move_to(s)) if numbers else VGroup(s))
+            return g
+        plain, named = nine(False).shift(LEFT * 3.4 + UP * 0.2), nine(True).shift(RIGHT * 3.4 + UP * 0.2)
+        heads = VGroup(text("colours", 38, SKY).next_to(plain, UP, buff=0.45), text("numbers", 38, SKY).next_to(named, UP, buff=0.45))
+
+        self.play(FadeIn(plain), FadeIn(heads[0]))
+        self.wait(1)
+        swap = lambda g: [g[0].animate(path_arc=PI / 2).move_to(g[8]), g[8].animate(path_arc=PI / 2).move_to(g[0])]
+        self.play(*swap(plain), run_time=1.6)
+        same = text("looks the same", 32, SKY).next_to(plain, DOWN, buff=0.45)
+        self.play(FadeIn(same))
+        self.wait(2)
+
+        # "So it gives all 54 stickers their own number. Now nothing can hide."
+        self.play(FadeIn(named), FadeIn(heads[1]))
+        self.wait(1)
+        self.play(*swap(named), run_time=1.6)
+        boxes = VGroup(*[SurroundingRectangle(named[i], color=BAD, buff=0.03, stroke_width=8) for i in (0, 8)])
+        caught = text("caught", 32, BAD).next_to(named, DOWN, buff=0.45)
+        self.play(Create(boxes), FadeIn(caught))
+        self.wait(5)
