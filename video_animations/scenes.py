@@ -155,3 +155,57 @@ class S04_FrontTurn(ChannelScene):
         self.wait(1.5)
         self.play(FadeIn(total[5:], scale=0.7))
         self.wait(5)
+
+class S05_WhyAreYouBlue(ChannelScene):
+    """Section 4: "My code picked up three stickers from the back face itself." """
+    TOP, LEFT_COL, BOTTOM, RIGHT_COL = (U, (2, 1, 0)), (L, (0, 3, 6)), (D, (6, 7, 8)), (R, (8, 5, 2))
+
+    def carry(self, net, source, slot, target, pause=0.4):
+        """Copy three stickers into the holding box, then put them down on the target."""
+        held = source.copy()
+        self.play(held.animate.arrange(RIGHT, buff=0.08).move_to(slot), run_time=1)
+        self.wait(pause)
+        self.play(*[Transform(held[k], target[k].copy().set_fill(held[k].get_fill_color())) for k in range(3)], run_time=1)
+        for k in range(3):
+            target[k].set_fill(held[k].get_fill_color())
+        self.remove(held)
+
+    def construct(self):
+        net = Net(0.6).shift(UP * 0.45)
+        slot = panel(2.4, 0.95).move_to(DOWN * 3.0 + RIGHT * 2.2)
+        hold = text("hold on to these", 26, SKY).next_to(slot, RIGHT, buff=0.25)
+        title = text("Turning the back face", 34, SKY).move_to(DOWN * 3.0 + LEFT * 3.7)
+        self.play(FadeIn(net), FadeIn(title))
+        self.wait(1)
+
+        # "You have to pick up three stickers from the top ... and put them down on the left side."
+        top, left = net.pick(*[self.TOP[0], *self.TOP[1]]), net.pick(L, 0, 3, 6)
+        box = SurroundingRectangle(top, color=GOOD, buff=0.04, stroke_width=6)
+        self.play(FadeIn(slot), FadeIn(hold), Create(box))
+        self.carry(net, top, slot, left)
+        self.wait(1.5)
+        self.play(FadeOut(box), left.animate.set_fill(COLORS[L]), run_time=0.7)
+
+        # "My code picked up three stickers from the back face itself."
+        wrong = net.pick(B, 0, 1, 2)
+        box = SurroundingRectangle(wrong, color=BAD, buff=0.04, stroke_width=6)
+        self.play(Create(box))
+        self.wait(0.8)
+        self.carry(net, wrong, slot, left)
+        self.play(Indicate(left, color=COLORS[B], scale_factor=1.15))
+        self.wait(1)
+
+        # "So every time I turned the back, it painted blue onto the left side." Four turns of the real bug.
+        rings = [net.pick(f, *idx) for f, idx in (self.TOP, self.RIGHT_COL, self.BOTTOM, self.LEFT_COL)]
+        self.play(FadeOut(slot), FadeOut(hold))
+        count = text("turn 1", 40, GOLD).move_to(DOWN * 3.0 + RIGHT * 3)
+        self.play(FadeIn(count))
+        for turn in range(2, 5):
+            shades = [r[0].get_fill_color() for r in rings]
+            new = shades[1:] + [ManimColor(COLORS[B])]
+            next_count = text(f"turn {turn}", 40, GOLD).move_to(count)
+            self.play(*[r.animate.set_fill(c) for r, c in zip(rings, new)], FadeOut(count), FadeIn(next_count), run_time=0.9)
+            count = next_count
+            self.wait(0.4)
+        self.wait(4)
+
