@@ -39,6 +39,7 @@ class S01_BigNumber(ChannelScene):
         self.wait(6)
 
 
+
 class S02_CubeToNumbers(ChannelScene):
     """Section 3: "You see a cube with colours on it. My program sees a list of 54 numbers." """
     def folded(self, t):
@@ -99,6 +100,7 @@ class S02_CubeToNumbers(ChannelScene):
         self.wait(5)
 
 
+
 class S03_IsItSolved(ChannelScene):
     """Section 3: "If all nine stickers match the one in the middle, on all six faces, you're done." """
     def construct(self):
@@ -115,6 +117,7 @@ class S03_IsItSolved(ChannelScene):
         done = VGroup(tick(0.5), text("solved", 44, GOOD)).arrange(RIGHT, buff=0.3)
         self.play(FadeIn(done.next_to(net, DOWN, buff=0.35), shift=UP * 0.2))
         self.wait(4)
+
 
 
 class S04_FrontTurn(ChannelScene):
@@ -155,6 +158,8 @@ class S04_FrontTurn(ChannelScene):
         self.wait(1.5)
         self.play(FadeIn(total[5:], scale=0.7))
         self.wait(5)
+
+
 
 class S05_WhyAreYouBlue(ChannelScene):
     """Section 4: "My code picked up three stickers from the back face itself." """
@@ -208,4 +213,62 @@ class S05_WhyAreYouBlue(ChannelScene):
             count = next_count
             self.wait(0.4)
         self.wait(4)
+
+
+
+class S06_WrongDirections(ChannelScene):
+    """Section 5: "Imagine I give you directions to my house, and I mix up left and right." """
+    def construct(self):
+        grid = VGroup()
+        self.at = lambda x, y: np.array([x * 1.25 - 2.6, y * 1.25 - 2.7, 0])
+        for x in range(-3, 4):
+            grid.add(Line(self.at(x, 0), self.at(x, 4)))
+        for y in range(5):
+            grid.add(Line(self.at(-3, y), self.at(3, y)))
+        grid.set_stroke("#33408F", 16)
+        start = VGroup(Circle(0.3, color=SKY, fill_opacity=1, fill_color=NAVY, stroke_width=6), text("you", 26, SKY))
+        start[0].move_to(self.at(0, 0))
+        start[1].next_to(start[0], DOWN, buff=0.12)
+        roof = Polygon([-0.48, 0, 0], [0.48, 0, 0], [0, 0.45, 0])
+        house = VGroup(roof, Rectangle(width=0.7, height=0.5).next_to(roof, DOWN, buff=0)).set_style(fill_color=GOLD, fill_opacity=1, stroke_width=0)
+        house.move_to(self.at(2, 3))
+        name = text("my house", 26, GOLD).next_to(house, UP, buff=0.12)
+        steps = VGroup(*[text(s, 34) for s in ("2 blocks up", "2 blocks left", "1 block up")]).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
+        steps.move_to(RIGHT * 4.4 + UP * 1.6)
+        self.play(FadeIn(grid), FadeIn(start), FadeIn(house), FadeIn(name))
+        self.play(LaggedStartMap(FadeIn, steps, lag_ratio=0.3))
+        self.wait(1)
+        swap = SurroundingRectangle(steps[1], color=BAD, buff=0.14, stroke_width=5)
+        note = text("should be right", 24, BAD).next_to(swap, RIGHT, buff=0.1).next_to(swap, DOWN, buff=0.1)
+        steps_low = steps[2]
+        self.play(Create(swap), steps_low.animate.shift(DOWN * 0.45), FadeIn(note))
+        self.wait(1)
+
+        # "You follow them, and you end up somewhere."
+        path = [self.at(0, 0), self.at(0, 2), self.at(-2, 2), self.at(-2, 3)]
+        dot = Dot(path[0], 0.2, color=WHITE).set_z_index(5)
+        trail = TracedPath(dot.get_center, stroke_color=WHITE, stroke_width=8)
+        self.add(trail, dot)
+        for p in path[1:]:
+            self.play(dot.animate.move_to(p), run_time=1.2, rate_func=smooth)
+        lost = text("?", 60, BAD).next_to(dot, UP, buff=0.15)
+        self.play(FadeIn(lost, scale=0.5))
+        self.wait(1.5)
+
+        # "Then you follow the same directions backwards, and you get home safely."
+        trail.clear_updaters()
+        self.play(FadeOut(lost))
+        for p in path[-2::-1]:
+            self.play(dot.animate.move_to(p), run_time=0.9)
+
+        # "You're back where you started, so were my directions good? No."
+        home = VGroup(tick(0.35), text("got back home", 32, GOOD)).arrange(RIGHT, buff=0.25)
+        never = VGroup(cross(0.6), text("found my house", 32, BAD)).arrange(RIGHT, buff=0.25)
+        VGroup(home, never).arrange(DOWN, buff=0.4, aligned_edge=LEFT).move_to(RIGHT * 4.3 + DOWN * 1.6)
+        self.play(FadeIn(home, shift=LEFT * 0.2))
+        self.wait(2.5)
+        self.play(FadeIn(never, shift=LEFT * 0.2), Indicate(house, color=GOLD))
+        self.wait(6)
+
+
 
