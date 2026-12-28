@@ -37,3 +37,63 @@ class S01_BigNumber(ChannelScene):
         self.play(Create(bar), FadeIn(sliver))
         self.play(FadeIn(years, scale=0.8))
         self.wait(6)
+
+
+class S02_CubeToNumbers(ChannelScene):
+    """Section 3: "You see a cube with colours on it. My program sees a list of 54 numbers." """
+    def folded(self, t):
+        """The six faces as 3D squares: t = 0 is a cube, t = 1 is flat."""
+        a, x, y = PI / 2 * t, np.array([1.0, 0, 0]), np.array([0, 1.0, 0])
+        faces = {}
+        for f, hinge, axis, turn in (
+            (F, [0, 0, 1.5], x, 0), (U, [0, 1.5, 1.5], x, a), (D, [0, -1.5, 1.5], x, -a),
+            (R, [1.5, 0, 1.5], y, -a), (L, [-1.5, 0, 1.5], y, a),
+        ):
+            hinge = np.array(hinge)
+            right, up, out = SIDES[f]
+            faces[f] = (hinge + rotate_about(out * 1.5 - hinge, axis, turn),
+                        rotate_about(right, axis, turn), rotate_about(up, axis, turn))
+        # the back face hangs off the far edge of the right face, so it turns twice as far
+        center, right, _ = faces[R]
+        right_b, up_b = rotate_about(SIDES[B][0], y, -2 * a), SIDES[B][1]
+        faces[B] = (center + right * 1.5 + right_b * 1.5, right_b, up_b)
+        return faces
+
+    def draw(self):
+        g = VGroup()
+        faces = self.folded(self.t.get_value())
+        for f in sorted(faces, key=lambda k: self.cam.depth(faces[k][0])):
+            c, right, up = faces[f]
+            g.add(quad(self.cam, square_at(c, right, up, 3), PLASTIC, PLASTIC))
+            for i in range(9):
+                g.add(quad(self.cam, square_at(c + right * (i % 3 - 1) + up * (1 - i // 3), right, up, 0.88), COLORS[f]))
+        return g
+
+    def construct(self):
+        self.cam, self.t = Camera3D(zoom=1.15), ValueTracker(0)
+        cube = always_redraw(self.draw)
+        self.play(FadeIn(cube))
+        self.play(self.cam.yaw.animate.set_value(-0.5), run_time=3)
+
+        # "Six faces, nine stickers each, so 54 stickers."
+        cam = self.cam
+        self.play(self.t.animate.set_value(1), cam.yaw.animate.set_value(0), cam.pitch.animate.set_value(0),
+                  cam.target.animate.set_value(1.5), cam.zoom.animate.set_value(0.57),
+                  run_time=3)
+        cube.clear_updaters()
+        self.play(cube.animate.shift(UP * 0.55))
+        self.wait(2)
+
+        # "Every sticker gets a number from zero to five that stands for its colour."
+        faces, nums = self.folded(1), {}
+        for f in range(6):
+            c, right, up = faces[f]
+            nums[f] = VGroup(*[
+                text(str(f), 26, NAVY if f in (U, D, L, F) else WHITE, mono=True)
+                .move_to(cam.project(c + right * (i % 3 - 1) + up * (1 - i // 3)) + UP * 0.55) for i in range(9)])
+        key = VGroup(*[
+            VGroup(Square(0.5, stroke_width=0, fill_color=COLORS[f], fill_opacity=1), text(f"= {f}", 32, mono=True))
+            .arrange(RIGHT, buff=0.2) for f in range(6)]).arrange(RIGHT, buff=0.75).to_edge(DOWN, buff=0.55)
+        for f in range(6):
+            self.play(FadeIn(key[f], shift=UP * 0.2), LaggedStartMap(FadeIn, nums[f], lag_ratio=0.05), run_time=0.8)
+        self.wait(5)
