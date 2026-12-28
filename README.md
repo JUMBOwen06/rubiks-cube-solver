@@ -91,10 +91,31 @@ In the viewer, drag with the left mouse button to look around, click SCRAMBLE to
     src/render/       OpenGL viewer
     test/             tests.c
     third_party/glad/ generated OpenGL loader
+    video_animations/ Manim animations for the YouTube video
 
 The cube and solver code doesn't depend on OpenGL, so the CLI never needs a window.
 
+## Video animations
+`video_animations/` holds the [Manim](https://www.manim.community/) scenes for the YouTube video about this project. They're separate from the solver, so you don't need them to build or run it.
+
+Install Manim, then run the scenes from inside the folder:
+
+    pip install manim
+    cd video_animations
+    python -m manim -pql scenes.py S01_BigNumber   # quick preview of one scene
+    python -m manim -qh scenes.py S01_BigNumber    # one scene at 1080p, 60 FPS
+    python -m manim -qh -a scenes.py               # every scene at 1080p, 60 FPS
+
+| File | What's in it |
+|------|--------------|
+| `scenes.py` | 16 scenes, `S01` to `S16`, in the planned order they appear in the video |
+| `common.py` | the shared colours, text, 3D cube and unfolded cube |
+| `fonts/` | Poppins and IBM Plex Mono, with their licences |
+
+The finished videos go in `video_animations/media/`, which git ignores.
+
 ## To do
+
 **Turn the cube yourself**
 - Turn faces in the viewer with the keyboard
 - Turn faces in the viewer by dragging them
